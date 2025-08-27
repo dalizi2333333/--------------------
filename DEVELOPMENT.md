@@ -216,7 +216,46 @@ class OCRModuleInterface(ABC):
         """
         pass
 ```
-
+导入方式应该是：
+```python
+from ocr_core.ocr_module_interface import OCRModuleInterface
+```
+### 模块本地化
+每个OCR模块都可以有自己的本地化文件目录`/lang`，该目录必须在模块根目录下，用于存储模块相关的文本。本地化文件的命名规则为`<语言名>.json`，例如`zh_cn.json`。本地化文件的内容格式为：
+```json
+{
+    "module_hello": "模块的你好",
+    "module_hello_desc": "模块的你好的描述",
+    "example_1_desc": "示例配置项1"
+}
+```
+本地化文件的内容会被加载到模块语言数据表中，模块可以通过`LangManager.get_module_lang`方法获取本地化文本，也可以被DefaultConfig自动转化为配置文件里可被本地化键替换的描述文本，例如：
+```
+# 示例配置项1 （这个描述由example_1_desc键决定）
+EXAMPLE_1 = 'False'
+```
+### 模块配置
+模块配置系统怎么注册刚刚已经在`get_required_config_items`方法中提到过，他会在模块的根目录下创建名为`config.txt`的配置文件，配置文件的内容就是`get_required_config_items`方法返回的字典，每个配置项的键就是配置项的名称，值就是配置项的默认值，例如：
+```
+# 示例配置项1 （这个描述由example_1_desc键决定）
+EXAMPLE_1 = 'False'
+# 示例配置项2 （这个描述由example_2_desc键决定）
+EXAMPLE_2 = 'any_non_empty_str'
+# 示例配置项3 （这个描述由example_3_desc键决定）
+EXAMPLE_3 = 'example_3_option_1'
+# 示例配置项4 （这个描述由example_4_desc键决定）
+EXAMPLE_4 = '4'
+# 示例配置项5 （这个描述由example_5_desc键决定）
+EXAMPLE_5 = 'your_secret_key'
+```
+### 额外注意
+目前OCR模块将会以单例形式运行，这意味着读取配置的操作最好延迟导入，例如：
+```python
+def get_example_1():
+    from config_manager import ConfigManager
+    config = ConfigManager().get('EXAMPLE_1')
+    return config
+```
 ## 系统使用说明
 
 ### 本地化系统 (LangManager)
@@ -251,6 +290,7 @@ class LangManager:
         """
         return cls()._module_lang_data.get(key, key)
 ```
+尽量不要使用get_lang方法，有什么需要本地化的建议还是自建语言文件并使用get_module_lang方法
 使用例：
 ```python
 # 导入LangManager类

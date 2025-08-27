@@ -213,11 +213,7 @@ The configuration file `example/config.txt` contains the following parameters:
 2. OCR APIs generally have free usage limits, please use them reasonably
 
 ## Contribution
-Welcome to submit Issues and Pull Requests to improve this tool.
-
-## Future Plans
-Now that font enhancement is enabled, is Baidu's OCR API still necessary? Or can we directly use locally deployed OCR services?
-Next, I will try to directly use locally deployed OCR services to recognize text in images, thereby bypassing Baidu's service charges.
+Welcome to submit Issues and Pull Requests to improve this tool, especially the features related to locally deployed OCR services. I know that Tesseract-ocr can run locally and support custom fonts to train models to enhance recognition results, but I'm currently in a Windows environment and can't train. So I really hope that some experts can train models and create branches. Your help would be greatly appreciated.
 
 ## License
 This project adopts the MIT License.
