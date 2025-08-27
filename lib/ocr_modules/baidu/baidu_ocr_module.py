@@ -172,9 +172,9 @@ class BaiduOCRModule(OCRModuleInterface):
         """获取API调用之间的延迟时间(秒)
 
         Returns:
-            float: API调用之间的延迟时间，固定为1.5秒
+            float: API调用之间的延迟时间，固定为2.0秒
         """
-        return 1.5  # 固定值
+        return 2.0  # 固定值
 
     def get_max_width(self):
         """获取OCR模块支持的最大图片宽度(像素)

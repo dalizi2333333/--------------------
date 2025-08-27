@@ -50,8 +50,8 @@ class OCRTestModule(OCRModuleInterface):
         # 检测语言文件中的'test_mode_desc'键
         test_mode_desc = LangManager.get_module_lang_data().get('test_mode_desc', '未找到test_mode_desc描述')
         
-        # 获取当前时间
-        current_time = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        # 获取当前时间，精确到毫秒
+        current_time = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
         
         # 收集调试信息
         self.last_recognition_debug_info = {

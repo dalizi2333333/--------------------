@@ -5,6 +5,9 @@ from ocr_core.ocr_module import OCRModule
 from config.config_manager import ConfigManager
 from PIL import Image
 
+# 延迟补偿常量，用于弥补时间偏差（秒）
+DELAY_COMPENSATION = 0.2
+
 
 class TextExtractor:
     """文本提取器，负责处理OCR识别后的文本
@@ -168,10 +171,28 @@ class TextExtractor:
             # 使用OCR模块识别文本
             text = ocr_module.recognize_text(file_path)
             
-            # 添加延迟以避免QPS限制
+            # 智能延迟机制：确保两次请求间隔至少为指定延迟时间
             delay = ocr_module.get_api_delay()
-            print(LangManager.get_lang('ocr_module_delay_info').format(delay))
-            time.sleep(delay)
+            current_time = time.time()
+            
+            # 计算自上次请求以来的时间差
+            if hasattr(self, 'last_request_time'):
+                elapsed = current_time - self.last_request_time
+                # 计算基础等待时间，并添加延迟补偿
+                base_wait_time = max(0, delay - elapsed)
+                wait_time = base_wait_time + DELAY_COMPENSATION
+                # 应用延迟补偿，确保每次请求都有额外的补偿时间
+            else:
+                wait_time = delay + DELAY_COMPENSATION  # 首次请求时也添加延迟补偿
+            
+            # 更新最后请求时间
+            self.last_request_time = current_time + wait_time
+            
+            if wait_time > 0:
+                print(LangManager.get_lang('ocr_module_delay_info').format(delay, wait_time))
+                time.sleep(wait_time)
+            else:
+                print(LangManager.get_lang('ocr_module_no_delay_needed'))
             
             # 处理识别的文本
             file_name = os.path.basename(file_path)
