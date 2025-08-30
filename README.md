@@ -51,7 +51,7 @@
 - `\` 用于转义特殊字符
 
 #### 匹配模式选择
-配置文件中还可以设置匹配模式（`config_start_marker_mode`和`config_stop_marker_mode`）：
+配置文件中还可以设置匹配模式（`START_MARKER_MODE`和`STOP_MARKER_MODE`）：
 - `exact`：仅使用精确匹配（默认）
 - `regex`：仅使用正则表达式匹配
 - `both`：先尝试精确匹配，如果失败再尝试正则表达式匹配

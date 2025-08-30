@@ -50,7 +50,7 @@ Regular expressions are a powerful text matching tool that can help you more fle
 - `\` is used to escape special characters
 
 #### Matching Mode Selection
-You can also set matching modes in the configuration file (`config_start_marker_mode` and `config_stop_marker_mode`):
+You can also set matching modes in the configuration file (`START_MARKER_MODE` and `STOP_MARKER_MODE`):
 - `exact`: Only use exact matching (default)
 - `regex`: Only use regular expression matching
 - `both`: First try exact matching, if it fails then try regular expression matching
