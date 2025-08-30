@@ -23,14 +23,66 @@ class TextExtractor:
         属性初始化:
             start_markers: 开始记录文本的标记列表
             stop_markers: 停止记录文本的标记列表
+            start_markers_regex: 开始记录文本的正则表达式标记列表
+            stop_markers_regex: 停止记录文本的正则表达式标记列表
             output: 存储处理后的文本输出
             success_count: 成功处理的图片数量
             error_count: 处理失败的图片数量
             suspected_dash_files: 疑似包含破折号问题的文件列表
             ocr_debug_info: 存储OCR调试信息
         """
-        self.start_markers = ConfigManager.get('START_MARKERS', [])
-        self.stop_markers = ConfigManager.get('STOP_MARKERS', [])
+        import re
+        
+        # 从配置获取标记并确保正确解析为列表
+        start_markers_config = ConfigManager.get('START_MARKERS', '')
+        stop_markers_config = ConfigManager.get('STOP_MARKERS', '')
+        
+        # 获取匹配模式配置
+        self.start_marker_mode = ConfigManager.get('START_MARKER_MODE', 'both')
+        self.stop_marker_mode = ConfigManager.get('STOP_MARKER_MODE', 'exact')
+        
+        # 处理开始标记
+        if isinstance(start_markers_config, str):
+            self.start_markers = [marker.strip() for marker in start_markers_config.split(',') if marker.strip()]
+        else:
+            self.start_markers = list(start_markers_config)
+        
+        # 处理停止标记
+        if isinstance(stop_markers_config, str):
+            self.stop_markers = [marker.strip() for marker in stop_markers_config.split(',') if marker.strip()]
+        else:
+            self.stop_markers = list(stop_markers_config)
+        
+        # 初始化正则表达式标记列表
+        self.start_markers_regex = []
+        self.stop_markers_regex = []
+        
+        # 提取并编译正则表达式标记（格式: /regex/）
+        # 处理开始正则表达式标记
+        self.start_markers = [marker for marker in self.start_markers]
+        self.start_markers_regex = []
+        for marker in self.start_markers[:]:
+            if marker.startswith('/') and marker.endswith('/') and len(marker) > 2:
+                # 提取正则表达式内容
+                regex_str = marker[1:-1]
+                try:
+                    self.start_markers_regex.append(re.compile(regex_str))
+                    self.start_markers.remove(marker)
+                except re.error:
+                    print(LangManager.get_lang('invalid_regex').format(marker))
+        
+        # 处理停止正则表达式标记
+        self.stop_markers_regex = []
+        for marker in self.stop_markers[:]:
+            if marker.startswith('/') and marker.endswith('/') and len(marker) > 2:
+                # 提取正则表达式内容
+                regex_str = marker[1:-1]
+                try:
+                    self.stop_markers_regex.append(re.compile(regex_str))
+                    self.stop_markers.remove(marker)
+                except re.error:
+                    print(LangManager.get_lang('invalid_regex').format(marker))
+        
         self.output = []
         self.success_count = 0
         self.error_count = 0
@@ -85,17 +137,47 @@ class TextExtractor:
             print(LangManager.get_lang('image_line_content').format(file_name, line))
 
             # 检查是否到达新的开始记录点
-            if any(marker in line for marker in self.start_markers) and not start_recording:
-                start_recording = True
-                # 找出实际匹配的标记
-                matched_marker = next(marker for marker in self.start_markers if marker in line)
-                print(LangManager.get_lang('start_recording_text').format(matched_marker, file_name))
-                current_paragraph = []  # 重置当前段落
-                continue  # 不记录开始标记本身
+            # 使用strip()确保去除空白字符后再进行匹配
+            stripped_line = line.strip()
+            if not start_recording:
+                matched_marker = None
+                
+                # 根据开始标记模式进行匹配
+                if self.start_marker_mode in ['exact', 'both'] and self.start_markers:
+                    # 尝试精确匹配普通标记
+                    matched_marker = next((marker for marker in self.start_markers if marker == stripped_line), None)
+                
+                if not matched_marker and self.start_marker_mode in ['regex', 'both'] and self.start_markers_regex:
+                    # 尝试正则表达式匹配
+                    for regex in self.start_markers_regex:
+                        if regex.match(stripped_line):
+                            matched_marker = stripped_line  # 使用匹配的行作为标记显示
+                            break
+                
+                if matched_marker:
+                    start_recording = True
+                    print(LangManager.get_lang('start_recording_text').format(matched_marker, file_name))
+                    current_paragraph = []  # 重置当前段落
+                    continue  # 不记录开始标记本身
 
             # 检查是否到达停止记录点
             if start_recording:
-                if line.strip() in self.stop_markers:
+                stripped_line = line.strip()
+                matched_stop = False
+                
+                # 根据停止标记模式进行匹配
+                if self.stop_marker_mode in ['exact', 'both'] and self.stop_markers:
+                    # 尝试精确匹配普通标记
+                    matched_stop = stripped_line in self.stop_markers
+                
+                if not matched_stop and self.stop_marker_mode in ['regex', 'both'] and self.stop_markers_regex:
+                    # 尝试正则表达式匹配
+                    for regex in self.stop_markers_regex:
+                        if regex.match(stripped_line):
+                            matched_stop = True
+                            break
+                
+                if matched_stop:
                     start_recording = False  # 重置以便下一次检测
                     print(LangManager.get_lang('stop_recording_text').format(line, file_name))
                     # 将当前段落添加到过滤文本中（如果不为空且不重复）

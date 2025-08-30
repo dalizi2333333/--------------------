@@ -30,8 +30,12 @@
 
     "配置文件键开始": "以下键用于配置文件中的本地化描述",
     "config_output_ocr_debug": "是否输出OCR调试信息",
-    "config_start_markers": "文本提取开始标记（多个标记用逗号分隔）",
-    "config_stop_markers": "文本提取停止标记（多个标记用逗号分隔）",
+
+    "config_start_markers": "文本提取开始标记（多个标记用逗号分隔，正则表达式标记以/开头和结尾，例如：剧情梗概,/^是否跳过「.*」的剧情？$/）",
+    "config_start_marker_mode": "开始标记匹配模式（exact:仅精确匹配, regex:仅正则匹配, both:先尝试精确匹配再尝试正则匹配）",
+    "config_stop_markers": "文本提取停止标记（多个标记用逗号分隔，正则表达式标记以/开头和结尾，例如：取消,/^结束.*$/）",
+    "config_stop_marker_mode": "结束标记匹配模式（exact:仅精确匹配, regex:仅正则匹配, both:先尝试精确匹配再尝试正则匹配）",
+
     "config_ocr_module": "OCR模块选择",
     "config_max_vertical_images": "最大垂直拼接图片数量",
     "config_ocr_language": "OCR识别语言",
@@ -81,6 +85,7 @@
     "image_line_content": "图片 {} 行: 内容=\"{}\"",
     "start_recording_text": "开始记录文本: 检测到\"{}\" (图片 {})",
     "stop_recording_text": "停止记录文本: 检测到停止标记\"{}\" (图片 {})",
+    "invalid_regex": "无效的正则表达式: {}",
     "text_extractor.py结束": "以上键来自text_extractor.py文件",
     
     "ocr_module_bootstraper.py开始": "以下键来自ocr_module_bootstraper.py文件",

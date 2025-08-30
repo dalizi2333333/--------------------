@@ -30,6 +30,39 @@ This is a tool that uses OCR technology to extract plot summary text from Honkai
 4. Run the script `一键下崽.py` again to start recognizing screenshots
 5. Extracted results will be saved to a text file named after the current directory (for example, if run in the `.../example` directory, it will be saved as `.../example.txt`)
 6. If you want to use other modules (such as test_module), you need to modify the OCR_MODULE configuration item in the configuration file, which is located in the `directory_where_the_script_is located`
+7. For ZZZ screenshots:
+![ZZZ Screenshot](绝区零截图.png)
+It's quite tricky. The issue of text in background animations is indeed difficult to solve, but for dynamic start markers, we can use regular expressions to match them: 
+
+### Regular Expression Usage Guide
+Regular expressions are a powerful text matching tool that can help you more flexibly define start and stop markers.
+
+#### Basic Syntax
+- Regular expression markers must start and end with `/`, for example: `/^剧情梗概$/`
+- `^` indicates the start of the text
+- `$` indicates the end of the text
+- `.` matches any single character
+- `*` matches the preceding character zero or more times
+- `+` matches the preceding character one or more times
+- `?` matches the preceding character zero or one time
+- `()` is used for grouping, which can capture matching content
+- `[]` represents a character set, matching any one character within the brackets
+- `\` is used to escape special characters
+
+#### Matching Mode Selection
+You can also set matching modes in the configuration file (`config_start_marker_mode` and `config_stop_marker_mode`):
+- `exact`: Only use exact matching (default)
+- `regex`: Only use regular expression matching
+- `both`: First try exact matching, if it fails then try regular expression matching
+
+#### Common Examples
+1. Matching fixed text: `/^剧情梗概$/` (exact match for "剧情梗概")
+2. Matching lines containing specific text: `/存在分支剧情选项/` (matches any line containing "存在分支剧情选项")
+3. Matching dynamic text: `/^是否跳过「.*」的剧情？$/` (matches text in the format "是否跳过「any content」的剧情？")
+4. Matching numbers: `/第\d+章/` (matches text in the format "第1章", "第23章", etc.)
+5. Matching specific ranges of characters: `/[A-Za-z]+/` (matches one or more English letters)
+
+Multiple markers in the configuration file are separated by commas, for example: `剧情梗概,/^是否跳过「.*」的剧情？$/`
 
 ## Multi-language Support
 This project supports multi-language display, with all prompt texts loaded from language files for easy internationalization adaptation.

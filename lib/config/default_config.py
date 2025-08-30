@@ -26,12 +26,28 @@ class DefaultConfig:
             'description_key': 'config_start_markers',
             'required': True
         },
+        'START_MARKER_MODE': {
+            'type': 'string',
+            'subtype': 'option',
+            'options': ['exact', 'regex', 'both'],
+            'default': 'both',
+            'description_key': 'config_start_marker_mode',
+            'required': False
+        },
         'STOP_MARKERS': {
             'type': 'string',
             'subtype': 'non_empty',
             'default': 'i,存在分支剧情选项,取消,×,⑧取消',
             'description_key': 'config_stop_markers',
             'required': True
+        },
+        'STOP_MARKER_MODE': {
+            'type': 'string',
+            'subtype': 'option',
+            'options': ['exact', 'regex', 'both'],
+            'default': 'exact',
+            'description_key': 'config_stop_marker_mode',
+            'required': False
         },
         'OCR_MODULE': {
             'type': 'string',

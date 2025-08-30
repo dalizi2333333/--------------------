@@ -16,6 +16,6 @@ __all__ = [
     'TextExtractor'
 ]
 
-__version__ = '0.1.2'
+__version__ = '0.1.3'
 
 __description__ = '基于崩坏星穹铁道游戏截图的剧情概要提取器'
